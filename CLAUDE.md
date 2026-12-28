@@ -3,6 +3,9 @@
 A public portfolio project: it backs up PostgreSQL on AWS into a locked vault, damages the source, restores to a
 separate instance and compares every row. `README.md` holds the status, design decisions and limitations.
 
+If a local `TODO.md` exists, read it before choosing or finishing work, and tick an item once its check passes. It is
+git-ignored; keep it that way.
+
 ## Public by default
 
 Treat every tracked file, commit message, PR, issue, CI log and screenshot as public.
