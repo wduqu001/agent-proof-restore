@@ -1,0 +1,43 @@
+{
+  "name": "agent-proof-restore",
+  "version": "0.1.0",
+  "description": "Backs up PostgreSQL on AWS into a locked vault and tests the restore by comparing every row. Agent permission limits are planned.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "synth": "cdk synth --quiet",
+    "deploy": "cdk deploy --outputs-file outputs.json",
+    "prove": "tsx scripts/prove.ts",
+    "teardown": "tsx scripts/teardown.ts"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@aws-sdk/client-backup": "^3.1197.0",
+    "@aws-sdk/client-cloudformation": "^3.1197.0",
+    "@aws-sdk/client-lambda": "^3.1197.0",
+    "@aws-sdk/client-rds": "^3.1197.0",
+    "@aws-sdk/client-secrets-manager": "^3.1197.0",
+    "@aws-sdk/rds-signer": "^3.1197.0",
+    "aws-cdk-lib": "^2.279.0",
+    "aws-ssl-profiles": "^1.1.2",
+    "constructs": "^10.8.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "aws-cdk": "^2.1152.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  }
+}

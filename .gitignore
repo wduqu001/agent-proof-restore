@@ -1,0 +1,7 @@
+node_modules/
+cdk.out/
+outputs.json
+evidence/
+.env*
+*.pem
+.DS_Store

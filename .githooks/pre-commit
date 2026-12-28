@@ -1,0 +1,22 @@
+#!/bin/sh
+# Blocks a commit when the staged files contain an AWS key, a private key or a 12-digit account ID.
+# Prints file and line only, so the secret itself never reaches a log.
+
+# This repository's core.hooksPath hides a global one, so run the global hook first.
+global=$(git config --global --type=path core.hooksPath)
+if [ -n "$global" ] && [ -x "$global/pre-commit" ]; then "$global/pre-commit" || exit 1; fi
+
+pattern='(AKIA|ASIA)[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|(^|[^0-9])[0-9]{12}([^0-9]|$)'
+
+hits=$(git grep --cached -nIE -e "$pattern" -- ':(top)' ':(top,exclude)package-lock.json')
+status=$?
+
+if [ "$status" -eq 1 ]; then exit 0; fi
+if [ "$status" -ne 0 ]; then
+  echo "pre-commit: the secret scan could not run (git grep exit $status), so the commit is blocked." >&2
+  exit 1
+fi
+echo "pre-commit: possible AWS key, private key or account ID in:" >&2
+printf '%s\n' "$hits" | cut -d: -f1,2 | sed 's/^/  /' >&2
+echo "Replace it with a placeholder such as <account-id>, stage the file again and retry." >&2
+exit 1
