@@ -43,8 +43,9 @@ export class AgentGuardrails extends Construct {
         new iam.PolicyStatement({
           effect: iam.Effect.DENY,
           actions: [
-            ...['Associate', 'Cancel', 'Create', 'Delete', 'Disassociate', 'Put', 'Revoke', 'Stop', 'Update'].map((v) => `backup:${v}*`),
-            ...['Delete', 'Modify', 'Reboot', 'Stop'].map((v) => `rds:${v}*`),
+            ...['Associate', 'Cancel', 'Copy', 'Create', 'Delete', 'Disassociate', 'Put', 'Revoke', 'Start', 'Stop', 'Tag', 'Untag', 'Update']
+              .map((v) => `backup:${v}*`),
+            ...['Add', 'Copy', 'Create', 'Delete', 'Modify', 'Promote', 'Reboot', 'Remove', 'Reset', 'Restore', 'Start', 'Stop'].map((v) => `rds:${v}*`),
             'iam:PassRole',
             ...['Add', 'Attach', 'Create', 'Delete', 'Detach', 'Put', 'Remove', 'Set', 'Tag', 'Untag', 'Update'].map((v) => `iam:${v}*`),
             ...['Add', 'Create', 'Delete', 'Publish', 'Put', 'Remove', 'Tag', 'Untag', 'Update'].map((v) => `lambda:${v}*`),

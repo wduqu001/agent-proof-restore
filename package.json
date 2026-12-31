@@ -7,6 +7,7 @@
     "test": "vitest run",
     "synth": "npm run --silent local -- cdk synth --quiet --no-notices",
     "attack": "sh scripts/attack.sh",
+    "arena:check": "npm run --silent synth && npm run --silent local -- node --import tsx scripts/arena.ts",
     "local": "node --import tsx scripts/local.ts",
     "bootstrap": "node --import tsx scripts/personal-aws.ts bootstrap",
     "deploy": "node --import tsx scripts/personal-aws.ts deploy",

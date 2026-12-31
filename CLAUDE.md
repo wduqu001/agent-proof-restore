@@ -35,6 +35,9 @@ exists, no command may reach real AWS.
   the account's profile and region. They check the account first, cost money or change real resources.
 - Never create or edit `personal-aws.json`: the owner does.
 - `npm run attack` runs the attacks on the emulator. Keep its containers without a network, the Docker socket or extra mounts.
+- `npm run arena:check` builds, checks and removes the closed arena (`scripts/arena.ts`). No attacker exists yet: when one is added, it must
+  run inside the arena, and the script must refuse to start it unless the checks passed in that same run. The filter must never
+  refuse a call for being an attack: that is the role's job, and the thing under test.
 
 ## AWS changes
 

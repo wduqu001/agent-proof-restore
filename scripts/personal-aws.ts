@@ -1,6 +1,6 @@
 import { GetCallerIdentityCommand, STSClient } from '@aws-sdk/client-sts';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { assertAccount, parsePersonalConfig, personalEnv } from '../src/aws-env';
 
@@ -20,7 +20,7 @@ async function main() {
   if (!command || extra.length) throw new Error(`Usage: npm run <${Object.keys(COMMANDS).join('|')}>, with no other arguments.`);
   if (!existsSync(FILE)) throw new Error(`Stopped: ${FILE} does not exist, so no real AWS account is allowed. See the README.`);
 
-  const config = parsePersonalConfig(readFileSync(FILE, 'utf8'), homedir());
+  const config = parsePersonalConfig(readFileSync(FILE, 'utf8'), homedir(), realpathSync.native);
   process.env = personalEnv(process.env, config) as NodeJS.ProcessEnv;
   assertAccount(config.accountId, (await new STSClient({}).send(new GetCallerIdentityCommand({}))).Account);
 

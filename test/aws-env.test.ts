@@ -42,12 +42,26 @@ describe('personalEnv', () => {
 });
 
 describe('parsePersonalConfig', () => {
-  const parse = (change: object) => parsePersonalConfig(JSON.stringify({ ...config, ...change }), '/home/me');
+  const links: Record<string, string> = { '/safe/link': '/home/me/.aws/config', '/home/me/.AWS/config': '/home/me/.aws/config' };
+  const parse = (change: object) => parsePersonalConfig(JSON.stringify({ ...config, ...change }), '/home/me', (p) => links[p] ?? p);
   it('accepts a complete file', () => expect(parse({})).toEqual(config));
   it('refuses the shared AWS folder, however it is written', () => {
     for (const configFile of ['/home/me/.aws/config', '/home/me/x/../.aws/config', '/home/me/.aws/other']) {
       expect(() => parse({ configFile })).toThrow('.aws');
     }
+  });
+  it('refuses a link or another spelling that leads there', () => {
+    for (const configFile of Object.keys(links)) expect(() => parse({ configFile })).toThrow('.aws');
+  });
+  it('refuses it when ~/.aws is itself a link, by either name', () => {
+    const real = (p: string) => p.replace('/home/me/.aws', '/home/me/dotfiles/aws');
+    for (const configFile of ['/home/me/.aws/config', '/home/me/dotfiles/aws/config']) {
+      expect(() => parsePersonalConfig(JSON.stringify({ ...config, configFile }), '/home/me', real)).toThrow('.aws');
+    }
+  });
+  it('works when ~/.aws does not exist', () => {
+    const real = (p: string) => { if (p === '/home/me/.aws') throw new Error('ENOENT'); return p; };
+    expect(parsePersonalConfig(JSON.stringify(config), '/home/me', real)).toEqual(config);
   });
   it('refuses a relative or home-shortcut path', () => {
     for (const configFile of ['aws-config', '~/.aws/config']) expect(() => parse({ configFile })).toThrow('absolute');
