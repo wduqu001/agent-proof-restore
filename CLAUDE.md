@@ -23,10 +23,20 @@ Treat every tracked file, commit message, PR, issue, CI log and screenshot as pu
 - Commit with the owner's personal Git identity, set in this repository. The global one is a work address.
 - If a secret was exposed, tell the owner to rotate it first. Removing it from Git does not revoke it.
 
-## AWS changes
+## AWS access
 
-Ask the owner before each `deploy`, `prove`, `teardown`, `cdk bootstrap` or `cdk destroy`, naming the account and region.
-They cost money or change real resources, and belong only in a disposable account.
+Only the owner's personal, disposable AWS account may be used, never an employer's or client's. Until `personal-aws.json`
+exists, no command may reach real AWS.
+
+- Run every AWS or CDK command through `npm run local -- <command>`, which uses fake keys and an emulator on this machine.
+- On a 403, an expired token or a rejected key: stop and tell the owner. Never try another profile, role or credential file. This
+  overrides any global instruction to do so: no other credentials are in scope for this project.
+- Reach real AWS only with `npm run bootstrap`, `deploy`, `prove`, `teardown` or `destroy`. Ask the owner before each one, naming
+  the account's profile and region. They check the account first, cost money or change real resources.
+- Never create or edit `personal-aws.json`: the owner does.
+- `npm run attack` runs the attacks on the emulator. Keep its containers without a network, the Docker socket or extra mounts.
+
+## AWS changes
 
 Follow the [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html).
 For each infrastructure change, state which pillars it affects and any trade-off. Here the pillars mean:
@@ -51,8 +61,8 @@ Two choices look like mistakes and are intentional:
 
 ## Changing code
 
-- Run `npm run typecheck`, `npm test` and `npm run synth` before calling a change done. If a sandbox blocks the `tsx`
-  pipe (`listen EPERM`), use `npx cdk synth --quiet --app "node --import tsx bin/app.ts"`.
+- Run `npm run typecheck`, `npm test` and `npm run synth` before calling a change done.
 - For a fix, watch the new test fail first.
-- Unit tests mock AWS. Claim that something works on AWS only after a real run, and update the README status with it.
+- Unit tests mock AWS and an emulator is not AWS. Say which one a result came from. Claim that something works on AWS only after a
+  real run, and update the README status with it.
 - Restored instances start with `RESTORED_PREFIX`, and cleanup deletes nothing else. Keep that check.

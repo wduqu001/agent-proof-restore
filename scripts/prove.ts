@@ -1,9 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createClients, readOutputs } from '../src/aws';
+import { requireMode } from '../src/aws-env';
 import { proveAndRecord } from '../src/evidence';
 
 async function main() {
+  requireMode(process.env, 'personal');
   const clients = createClients();
   let file = '';
   const evidence = await proveAndRecord({

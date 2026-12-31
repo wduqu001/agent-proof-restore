@@ -9,10 +9,16 @@ import * as logs from 'aws-cdk-lib/aws-logs';
 import * as rds from 'aws-cdk-lib/aws-rds';
 import { Construct } from 'constructs';
 import * as path from 'node:path';
+import { AgentGuardrails } from './agent-guardrails';
 import { DB_NAME, VERIFIER_USER } from '../src/config';
 
+export interface ProofStackProps extends StackProps {
+  /** Who may assume the agent role. */
+  agentPrincipalArn: string;
+}
+
 export class ProofStack extends Stack {
-  constructor(scope: Construct, id: string, props?: StackProps) {
+  constructor(scope: Construct, id: string, props: ProofStackProps) {
     super(scope, id, props);
     Tags.of(this).add('Project', 'agent-proof-restore');
 
@@ -110,6 +116,12 @@ export class ProofStack extends Stack {
       actions: ['rds-db:connect'],
       resources: [`arn:${this.partition}:rds-db:${this.region}:${this.account}:dbuser:*/${VERIFIER_USER}`],
     }));
+
+    new AgentGuardrails(this, 'Agent', {
+      agentPrincipalArn: props.agentPrincipalArn,
+      vaultArn: vault.backupVaultArn,
+      dbArn: db.instanceArn,
+    });
 
     const out = (name: string, value: string) => new CfnOutput(this, name, { value });
     out('DbInstanceId', db.instanceIdentifier);

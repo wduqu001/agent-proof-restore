@@ -5,10 +5,12 @@ import {
 import { DescribeDBInstancesCommand, ModifyDBInstanceCommand } from '@aws-sdk/client-rds';
 import { createInterface } from 'node:readline/promises';
 import { createClients, readOutputs } from '../src/aws';
+import { requireMode } from '../src/aws-env';
 import { RESTORED_PREFIX, STACK_NAME } from '../src/config';
 
 /** Lifts the protections so that `cdk destroy` can finish. Works only while the lock is in governance mode. */
 async function main() {
+  requireMode(process.env, 'personal');
   const c = createClients();
   const out = await readOutputs(c);
 
@@ -38,6 +40,6 @@ async function main() {
   const all = await c.rds.send(new DescribeDBInstancesCommand({}));
   const leftovers = (all.DBInstances ?? []).filter((i) => i.DBInstanceIdentifier?.startsWith(RESTORED_PREFIX));
   for (const i of leftovers) console.log(`Leftover restored instance, delete it yourself: ${i.DBInstanceIdentifier}`);
-  console.log('Done. Wait a minute, then run: npx cdk destroy');
+  console.log('Done. Wait a minute, then run: npm run destroy');
 }
 main().catch((e) => { console.error((e as Error).message); process.exitCode = 1; });
