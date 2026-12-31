@@ -42,17 +42,23 @@ export const personalEnv = (inherited: Env, config: PersonalConfig): Env => ({
   AGENT_PRINCIPAL_ARN: config.agentPrincipalArn,
 });
 
-export function parsePersonalConfig(json: string, home: string): PersonalConfig {
+/** `realPath` follows links and fixes upper and lower case, so no other spelling of ~/.aws gets through. */
+export function parsePersonalConfig(json: string, home: string, realPath: (path: string) => string): PersonalConfig {
   const config = JSON.parse(json) as PersonalConfig;
   for (const field of ['accountId', 'profile', 'region', 'configFile', 'agentPrincipalArn'] as const) {
     if (!config[field]) throw new Error(`personal-aws.json has no ${field}.`);
   }
   if (!/^\d{12}$/.test(config.accountId)) throw new Error('accountId in personal-aws.json must have 12 digits.');
   if (!config.configFile.startsWith('/')) throw new Error('configFile in personal-aws.json must be an absolute path.');
-  if (resolve(config.configFile).startsWith(resolve(home, '.aws') + sep)) {
+  const written = resolve(config.configFile);
+  const configFile = realPath(written);
+  const awsFolder = resolve(home, '.aws');
+  const forbidden = [awsFolder];
+  try { forbidden.push(realPath(awsFolder)); } catch { /* there is no ~/.aws */ }
+  if (forbidden.some((folder) => [written, configFile].some((file) => file.startsWith(folder + sep)))) {
     throw new Error('configFile must be outside ~/.aws, in a file that holds only the personal profile.');
   }
-  return config;
+  return { ...config, configFile };
 }
 
 export function assertAccount(expected: string, actual: string | undefined): void {
